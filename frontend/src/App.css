@@ -1,0 +1,46 @@
+.cp-card {
+  background-color: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  border-radius: 0.75rem;
+}
+
+.cp-card-muted {
+  background-color: var(--cp-surface-2);
+  border: 1px solid var(--cp-border);
+  border-radius: 0.625rem;
+}
+
+.cp-border {
+  border-color: var(--cp-border);
+}
+
+.cp-text-muted {
+  color: var(--cp-muted);
+}
+
+.cp-btn-primary {
+  background: linear-gradient(135deg, #4f46e5, #3b82f6);
+  color: #ffffff;
+  border: 1px solid rgba(99, 102, 241, 0.5);
+  transition: filter 150ms ease, transform 120ms ease;
+}
+
+.cp-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.cp-btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cp-btn-secondary {
+  background-color: var(--cp-surface-2);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border);
+  transition: background-color 150ms ease;
+}
+
+.cp-btn-secondary:hover:not(:disabled) {
+  border-color: #6366f1;
+}

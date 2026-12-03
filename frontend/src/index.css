@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+
+  --cp-bg-light: #f5f7fb;
+  --cp-bg-dark: #0b0d13;
+  --cp-surface-light: #ffffff;
+  --cp-surface-dark: #121621;
+  --cp-surface-2-light: #eef2f8;
+  --cp-surface-2-dark: #181d2b;
+  --cp-border-light: #dce2ee;
+  --cp-border-dark: #252b3d;
+  --cp-text-light: #111827;
+  --cp-text-dark: #e5e7eb;
+  --cp-muted-light: #4b5563;
+  --cp-muted-dark: #94a3b8;
+
+  --cp-bg: var(--cp-bg-dark);
+  --cp-surface: var(--cp-surface-dark);
+  --cp-surface-2: var(--cp-surface-2-dark);
+  --cp-border: var(--cp-border-dark);
+  --cp-text: var(--cp-text-dark);
+  --cp-muted: var(--cp-muted-dark);
+
+  @media (prefers-color-scheme: light) {
+    --cp-bg: var(--cp-bg-light);
+    --cp-surface: var(--cp-surface-light);
+    --cp-surface-2: var(--cp-surface-2-light);
+    --cp-border: var(--cp-border-light);
+    --cp-text: var(--cp-text-light);
+    --cp-muted: var(--cp-muted-light);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --cp-bg: light-dark(var(--cp-bg-light), var(--cp-bg-dark));
+    --cp-surface: light-dark(var(--cp-surface-light), var(--cp-surface-dark));
+    --cp-surface-2: light-dark(var(--cp-surface-2-light), var(--cp-surface-2-dark));
+    --cp-border: light-dark(var(--cp-border-light), var(--cp-border-dark));
+    --cp-text: light-dark(var(--cp-text-light), var(--cp-text-dark));
+    --cp-muted: light-dark(var(--cp-muted-light), var(--cp-muted-dark));
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+    color-scheme: dark;
+  }
+
+  &:has(> head > meta[name="color-scheme"][content="light"]) {
+    color-scheme: light;
+  }
+
+  --cp-accent: #6366f1;
+  --cp-accent-2: #3b82f6;
+  scrollbar-color: var(--cp-border) var(--cp-bg);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--cp-bg);
+  color: var(--cp-text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Native <dialog> modal scroll containment (Modern Web Guidance) */
+dialog:modal {
+  overscroll-behavior: contain;
+  background-color: var(--cp-surface);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border);
+  border-radius: 0.75rem;
+  padding: 0;
+  max-width: 28rem;
+  width: calc(100% - 2rem);
+  margin: auto;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background-color: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}

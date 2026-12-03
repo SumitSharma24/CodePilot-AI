@@ -1,0 +1,17 @@
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+# Install only pytest for isolated test execution
+RUN pip install --no-cache-dir pytest==8.3.4
+
+# Create unprivileged non-root user (UID/GID 10001)
+RUN groupadd -g 10001 sandboxgroup && \
+    useradd -u 10001 -g 10001 -m -s /usr/sbin/nologin sandboxuser
+
+WORKDIR /workspace
+USER 10001:10001
+
+CMD ["python", "-m", "pytest", "-v", "--tb=short"]
