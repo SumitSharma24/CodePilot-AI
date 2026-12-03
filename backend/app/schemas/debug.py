@@ -60,6 +60,7 @@ class TestExecutionReport(BaseModel):
     """Structured result from sandboxed pytest execution."""
 
     sandbox_available: bool = False
+    sandbox_mode: Optional[str] = None
     sandbox_status: Literal["passed", "failed", "timeout", "error", "unavailable", "skipped"] = "unavailable"
     sandbox_message: str = ""
     total_tests: int = 0

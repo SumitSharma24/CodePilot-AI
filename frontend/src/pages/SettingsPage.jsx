@@ -1,4 +1,4 @@
-import { CheckCircle2, Cpu, Database, RefreshCw, ShieldAlert } from "lucide-react";
+import { CheckCircle2, Cpu, Database, RefreshCw } from "lucide-react";
 
 export function SettingsPage({
   theme,
@@ -109,14 +109,14 @@ export function SettingsPage({
 
             <div className="cp-card-muted p-3.5 space-y-1.5">
               <div className="flex items-center gap-2 font-semibold">
-                {health.sandbox?.available ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                ) : (
-                  <ShieldAlert className="w-4 h-4 text-amber-400" />
-                )}
-                <span>Docker Sandbox</span>
+                <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                <span>Execution Sandbox</span>
               </div>
-              <div className="cp-text-muted">{health.sandbox?.message}</div>
+              <div className="cp-text-muted">
+                {health.sandbox?.available
+                  ? `Docker Ready (${health.sandbox.image})`
+                  : "Browser WebAssembly Sandbox (Pyodide) Active · Docker unavailable on host"}
+              </div>
             </div>
           </div>
         )}

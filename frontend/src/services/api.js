@@ -65,3 +65,11 @@ export async function deleteSessionById(sessionId) {
   const { data } = await apiClient.delete(`/api/sessions/${encodeURIComponent(sessionId)}`);
   return data;
 }
+
+export async function saveSessionTestResults(sessionId, report) {
+  const { data } = await apiClient.post(
+    `/api/sessions/${encodeURIComponent(sessionId)}/test-results`,
+    report
+  );
+  return data;
+}

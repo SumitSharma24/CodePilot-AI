@@ -59,6 +59,29 @@ def test_analyze_debug_history_and_delete_flow(client):
     assert detail_res.status_code == 200
     assert detail_res.json()["original_code"] == buggy_code
 
+    # Persist Browser WASM sandbox test results and confirm status updates to resolved
+    wasm_report = {
+        "sandbox_available": True,
+        "sandbox_mode": "browser_wasm",
+        "sandbox_status": "passed",
+        "sandbox_message": "All 2/2 tests passed in Browser WASM.",
+        "total_tests": 2,
+        "passed_count": 2,
+        "failed_count": 0,
+        "error_count": 0,
+        "test_cases": [],
+        "generated_test_code": "def test_a(): pass",
+        "stdout": "PASSED",
+        "stderr": "",
+        "execution_time_ms": 12.0,
+    }
+    update_res = client.post(f"/api/sessions/{session_id}/test-results", json=wasm_report)
+    assert update_res.status_code == 200
+    updated_body = update_res.json()
+    assert updated_body["status"] == "resolved"
+    assert updated_body["explanations"]["verification"]["tests_passed"] is True
+    assert updated_body["explanations"]["verification"]["logically_verified"] is True
+
     # Delete session
     del_res = client.delete(f"/api/sessions/{session_id}")
     assert del_res.status_code == 200

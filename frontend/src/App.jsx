@@ -17,6 +17,7 @@ import {
   runDebugWorkflow,
   runSandboxTest,
   runStaticAnalyze,
+  saveSessionTestResults,
 } from "./services/api";
 import { runWasmSandboxTests } from "./services/wasmSandbox";
 
@@ -170,6 +171,12 @@ function WorkspaceShell() {
                 ? applySandboxReportToResult(prev, wasmReport)
                 : prev
             );
+            try {
+              await saveSessionTestResults(result.session_id, wasmReport);
+              loadSessions();
+            } catch {
+              // Non-fatal if persistence sync fails; local UI still shows real WASM output
+            }
           }
         } finally {
           setRerunningTests(false);
@@ -214,6 +221,14 @@ function WorkspaceShell() {
       }
 
       setDebugResult((prev) => (prev ? applySandboxReportToResult(prev, updatedReport) : prev));
+      if (debugResult.session_id && updatedReport.sandbox_status !== "unavailable") {
+        try {
+          await saveSessionTestResults(debugResult.session_id, updatedReport);
+          loadSessions();
+        } catch {
+          // Non-fatal persistence warning
+        }
+      }
     } catch (err) {
       setDebugError(extractApiError(err));
     } finally {

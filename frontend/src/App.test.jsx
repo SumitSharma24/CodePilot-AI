@@ -120,6 +120,7 @@ vi.mock("./services/api", () => ({
   runSandboxTest: vi.fn(),
   fetchSessionById: vi.fn(),
   deleteSessionById: vi.fn(),
+  saveSessionTestResults: vi.fn(async () => ({})),
 }));
 
 describe("CodePilot AI App", () => {

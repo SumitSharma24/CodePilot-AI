@@ -67,7 +67,14 @@ export function TestResultsPanel({ testResults, onRerunTests, rerunning }) {
         )}
       </div>
 
-      {!sandbox_available && (
+      {rerunning && (
+        <div className="p-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 text-xs flex items-center gap-2.5">
+          <div className="w-3.5 h-3.5 rounded-full border-2 border-indigo-400 border-t-transparent animate-spin shrink-0" />
+          <span>Running generated pytest suite in isolated sandbox...</span>
+        </div>
+      )}
+
+      {!sandbox_available && !rerunning && (
         <div className="p-3.5 rounded-lg border border-amber-500/30 bg-amber-500/10 text-xs flex items-start gap-2.5">
           <AlertCircle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
           <div className="space-y-1">

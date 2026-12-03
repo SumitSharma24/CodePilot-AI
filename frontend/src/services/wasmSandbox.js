@@ -24,7 +24,7 @@ function categorizeTestName(name) {
   return "normal";
 }
 
-export function runWasmSandboxTests(code, testCode, timeoutMs = 20000) {
+export function runWasmSandboxTests(code, testCode, timeoutMs = 35000) {
   return new Promise((resolve) => {
     if (typeof Worker === "undefined") {
       resolve({
