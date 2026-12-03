@@ -60,6 +60,13 @@ def test_build_engine_postgresql_and_sqlite_configs():
         )
 
 
+def test_build_engine_real_postgresql_dialect_imports_psycopg():
+    """Verify SQLAlchemy 2.1 postgresql:// dialect resolves installed psycopg driver without connecting."""
+    pg_engine = build_engine("postgres://user:pass@localhost:5432/codepilot")
+    assert pg_engine.dialect.name == "postgresql"
+    pg_engine.dispose()
+
+
 def test_cors_and_port_configuration_parsing():
     settings = Settings(
         PORT=10000,

@@ -90,7 +90,7 @@ You can deploy via the included [render.yaml](../render.yaml) Blueprint or confi
 ### 1. Render Managed PostgreSQL
 
 Create a Render PostgreSQL database (e.g., `codepilot-db`). Copy its **Internal Database URL** (or External URL if needed).
-- `backend/requirements.txt` includes `psycopg2-binary`.
+- `backend/requirements.txt` includes `psycopg[binary]` (for SQLAlchemy 2.1's default `psycopg` dialect) and `psycopg2-binary`.
 - `backend/app/database/session.py` automatically normalizes `postgres://` URLs to `postgresql://` for SQLAlchemy 2.x and initializes the `debugging_sessions` table on startup.
 
 ### 2. Render Backend Web Service
