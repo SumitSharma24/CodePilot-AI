@@ -1,6 +1,25 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import App from "./App";
+import { runWasmSandboxTests } from "./services/wasmSandbox";
+
+vi.mock("./services/wasmSandbox", () => ({
+  runWasmSandboxTests: vi.fn(async () => ({
+    sandbox_available: false,
+    sandbox_mode: "unavailable",
+    sandbox_status: "unavailable",
+    sandbox_message: "Sandbox unavailable in test mock.",
+    total_tests: 0,
+    passed_count: 0,
+    failed_count: 0,
+    error_count: 0,
+    test_cases: [],
+    generated_test_code: "",
+    stdout: "",
+    stderr: "",
+    execution_time_ms: 0,
+  })),
+}));
 
 vi.mock("@monaco-editor/react", () => ({
   default: ({ value, onChange }) => (
@@ -124,5 +143,69 @@ describe("CodePilot AI App", () => {
     expect(await screen.findByText("Fixed (Not Tested)")).toBeInTheDocument();
     expect(screen.queryByText("Fixed and Tested")).not.toBeInTheDocument();
     expect(await screen.findByTestId("mock-diff-editor")).toBeInTheDocument();
+  });
+
+  it("transitions to Fixed and Tested when Browser WASM sandbox runs and passes all tests", async () => {
+    runWasmSandboxTests.mockResolvedValueOnce({
+      sandbox_available: true,
+      sandbox_mode: "browser_wasm",
+      sandbox_status: "passed",
+      sandbox_message: "All 2/2 tests passed in isolated Browser WebAssembly Sandbox (Pyodide).",
+      total_tests: 2,
+      passed_count: 2,
+      failed_count: 0,
+      error_count: 0,
+      test_cases: [
+        { name: "test_ok_normal_input", category: "normal", status: "passed", duration_ms: 2.0, message: "PASSED" },
+        { name: "test_ok_empty_input", category: "edge_case", status: "passed", duration_ms: 1.5, message: "PASSED" },
+      ],
+      generated_test_code: "def test_ok_normal_input(): pass",
+      stdout: "PASSED",
+      stderr: "",
+      execution_time_ms: 15,
+    });
+
+    const apiMod = await import("./services/api");
+    apiMod.runDebugWorkflow.mockResolvedValueOnce({
+      session_id: "wasm-pass-123",
+      status: "fixed_untested",
+      original_code: "def f(): return 1/0",
+      corrected_code: "def f(): return 1",
+      detected_bugs: [],
+      explanations: {
+        summary: "Fixed.",
+        beginner_summary: "Fixed.",
+        fix_changes_summary: [],
+        analysis_mode: "static_fallback",
+        llm_status: "Static fallback",
+        bug_explanations: [],
+      },
+      test_results: {
+        sandbox_available: false,
+        sandbox_status: "unavailable",
+        sandbox_message: "Docker unavailable",
+        total_tests: 0,
+        passed_count: 0,
+        failed_count: 0,
+        error_count: 0,
+        test_cases: [],
+        generated_test_code: "def test_ok_normal_input(): pass",
+      },
+      optimization_report: { suggestions: [], overall_quality_note: "Clean" },
+      verification: {
+        syntax_valid: true,
+        execution_succeeded: false,
+        tests_passed: false,
+        logically_verified: false,
+      },
+      attempts_used: 1,
+      max_attempts: 3,
+      agent_trace: [],
+    });
+
+    window.history.pushState({}, "", "/debugger");
+    render(<App />);
+    fireEvent.click(await screen.findByRole("button", { name: /Debug Code/i }));
+    expect(await screen.findByText("Fixed and Tested")).toBeInTheDocument();
   });
 });

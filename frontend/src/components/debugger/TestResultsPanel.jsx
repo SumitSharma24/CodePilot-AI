@@ -12,6 +12,7 @@ export function TestResultsPanel({ testResults, onRerunTests, rerunning }) {
 
   const {
     sandbox_available,
+    sandbox_mode,
     sandbox_status,
     sandbox_message,
     total_tests = 0,
@@ -37,9 +38,14 @@ export function TestResultsPanel({ testResults, onRerunTests, rerunning }) {
             <XCircle className="w-5 h-5 text-rose-400 shrink-0" />
           )}
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-semibold">Sandbox Execution Status</span>
               <StatusBadge status={sandbox_status} />
+              {sandbox_mode === "browser_wasm" && (
+                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
+                  Browser WebAssembly (Pyodide)
+                </span>
+              )}
               {execution_time_ms > 0 && (
                 <span className="text-xs cp-text-muted">{execution_time_ms} ms</span>
               )}

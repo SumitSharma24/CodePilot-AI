@@ -18,6 +18,7 @@ import {
   runSandboxTest,
   runStaticAnalyze,
 } from "./services/api";
+import { runWasmSandboxTests } from "./services/wasmSandbox";
 
 function WorkspaceShell() {
   const navigate = useNavigate();
@@ -81,6 +82,60 @@ function WorkspaceShell() {
     }
   };
 
+  const applySandboxReportToResult = (baseResult, report) => {
+    const executionSucceeded =
+      Boolean(report.sandbox_available) &&
+      (report.sandbox_status === "passed" || report.sandbox_status === "failed");
+    const testsPassed =
+      executionSucceeded &&
+      report.sandbox_status === "passed" &&
+      (report.total_tests || 0) > 0 &&
+      (report.failed_count || 0) === 0 &&
+      (report.error_count || 0) === 0;
+
+    const prevVerification = baseResult.verification || {};
+    const syntaxValid = prevVerification.syntax_valid !== false;
+    const noResidualHighBugs =
+      baseResult.status !== "needs_review" && baseResult.status !== "syntax_error";
+    const logicallyVerified = Boolean(syntaxValid && noResidualHighBugs && testsPassed);
+
+    let nextStatus = baseResult.status;
+    if (!syntaxValid) {
+      nextStatus = "syntax_error";
+    } else if (testsPassed && noResidualHighBugs) {
+      nextStatus = "resolved";
+    } else if (report.sandbox_status === "failed" || report.sandbox_status === "timeout") {
+      nextStatus = "needs_review";
+    }
+
+    const trace = Array.isArray(baseResult.agent_trace) ? [...baseResult.agent_trace] : [];
+    if (report.sandbox_mode === "browser_wasm") {
+      trace.push({
+        attempt: baseResult.attempts_used || 1,
+        agent_name: "Browser WASM Sandbox",
+        status: report.sandbox_status,
+        summary: report.sandbox_message,
+      });
+    }
+
+    return {
+      ...baseResult,
+      status: nextStatus,
+      test_results: report,
+      agent_trace: trace,
+      verification: {
+        ...prevVerification,
+        syntax_valid: syntaxValid,
+        execution_succeeded: executionSucceeded,
+        tests_passed: testsPassed,
+        logically_verified: logicallyVerified,
+        verification_note: testsPassed && noResidualHighBugs
+          ? `${report.sandbox_message} Passing generated tests increases confidence but does not prove all possible bugs are eliminated.`
+          : report.sandbox_message || prevVerification.verification_note,
+      },
+    };
+  };
+
   const handleRunDebug = async () => {
     setDebugLoading(true);
     setDebugError("");
@@ -94,6 +149,32 @@ function WorkspaceShell() {
       setDebugResult(result);
       setStaticResult(null);
       loadSessions();
+
+      // If backend Docker daemon is unavailable (e.g., Render PaaS) and user requested tests,
+      // execute the generated pytest suite inside an isolated Browser WebAssembly (Pyodide) worker.
+      if (
+        runTests &&
+        result.test_results?.sandbox_status === "unavailable" &&
+        result.test_results?.generated_test_code &&
+        result.verification?.syntax_valid !== false
+      ) {
+        setRerunningTests(true);
+        try {
+          const wasmReport = await runWasmSandboxTests(
+            result.corrected_code || code,
+            result.test_results.generated_test_code
+          );
+          if (wasmReport.sandbox_status !== "unavailable") {
+            setDebugResult((prev) =>
+              prev && prev.session_id === result.session_id
+                ? applySandboxReportToResult(prev, wasmReport)
+                : prev
+            );
+          }
+        } finally {
+          setRerunningTests(false);
+        }
+      }
     } catch (err) {
       setDebugError(extractApiError(err));
     } finally {
@@ -119,11 +200,20 @@ function WorkspaceShell() {
     setRerunningTests(true);
     setDebugError("");
     try {
-      const updatedReport = await runSandboxTest({
-        code: debugResult.corrected_code || code,
-        testCode: debugResult.test_results?.generated_test_code,
-      });
-      setDebugResult((prev) => (prev ? { ...prev, test_results: updatedReport } : prev));
+      const targetCode = debugResult.corrected_code || code;
+      const targetTests = debugResult.test_results?.generated_test_code;
+      let updatedReport;
+
+      if (health?.sandbox?.available) {
+        updatedReport = await runSandboxTest({
+          code: targetCode,
+          testCode: targetTests,
+        });
+      } else {
+        updatedReport = await runWasmSandboxTests(targetCode, targetTests);
+      }
+
+      setDebugResult((prev) => (prev ? applySandboxReportToResult(prev, updatedReport) : prev));
     } catch (err) {
       setDebugError(extractApiError(err));
     } finally {
